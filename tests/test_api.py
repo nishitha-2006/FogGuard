@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app.main import app
+from backend.app.main import VERSION, app
 
 client = TestClient(app)
 FULL_TRIP = {"origin": "Denver", "destination": "Vail"}
@@ -10,7 +10,7 @@ FULL_TRIP = {"origin": "Denver", "destination": "Vail"}
 def test_health_and_cors():
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "fogguard", "version": "0.1.0"}
+    assert response.json() == {"status": "ok", "service": "fogguard", "version": VERSION}
 
     headers = {
         "Origin": "http://localhost:5173",
@@ -84,6 +84,6 @@ def test_assistant_validates_without_inventing_a_response():
     assert client.post("/api/assistant/chat", json={"message": "x" * 601}).status_code == 422
     response = client.post("/api/assistant/chat", json={"message": "How is Vail Pass?"})
     assert response.status_code == 501
-    assert "unavailable in Phase 1" in response.json()["detail"]
+    assert "unavailable until Amazon Bedrock is configured" in response.json()["detail"]
     schema = client.get("/openapi.json").json()
     assert "501" in schema["paths"]["/api/assistant/chat"]["post"]["responses"]

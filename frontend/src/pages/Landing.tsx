@@ -15,7 +15,8 @@ export function Landing() {
         <Brand />
         <nav aria-label="Main navigation">
           <a href="#tools">Explore tools</a>
-          <Link to="/route-planner">Route planner</Link>
+          <Link to="/weather">Weather intelligence</Link>
+          <Link to="/route-risk">Live route risk</Link>
         </nav>
         <Link to="/dashboard" className="button secondary landing-launch">Dashboard <ArrowUpRight size={15} /></Link>
       </div>

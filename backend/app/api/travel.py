@@ -1,10 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from ..scenario import CORRIDOR, OBSERVED_AT, route_section
-from ..schemas import (
-    AssistantRequest, AssistantResponse, RiskResponse, RouteRequest,
-    RouteResponse, Severity,
-)
+from ..schemas import RiskResponse, RouteRequest, RouteResponse, Severity
 
 router = APIRouter(tags=["Travel"])
 
@@ -32,16 +29,4 @@ def analyze_risk(request: RouteRequest):
         highest_sample_severity=highest,
         observations=alerts,
         **request.model_dump(),
-    )
-
-
-@router.post(
-    "/assistant/chat",
-    status_code=501,
-    responses={501: {"model": AssistantResponse}},
-)
-def chat(_request: AssistantRequest) -> AssistantResponse:
-    raise HTTPException(
-        status_code=501,
-        detail="The AI assistant is unavailable in Phase 1. Explore the sample conditions in Risk Analysis.",
     )

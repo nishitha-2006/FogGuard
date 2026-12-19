@@ -6,3 +6,13 @@ __pycache__/
 .env
 .env.local
 *.log
+
+# Rebuildable Phase 2 data and temporary artifacts
+dataset/raw/
+dataset/processed/*.csv.gz
+ml/artifacts/*.tmp
+
+# Cloud build outputs and local-only environment overrides
+.aws-sam/
+.env.*
+!.env.example

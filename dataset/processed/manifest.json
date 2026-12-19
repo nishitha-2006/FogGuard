@@ -1,0 +1,51 @@
+{
+  "source": "Iowa Environmental Mesonet ASOS/AWOS/METAR archive",
+  "prepared_at": "2026-12-18T17:44:49.737763+00:00",
+  "raw_sources": [
+    {
+      "station": "DEN",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=DEN&data=tmpf&data=dwpf&data=relh&data=sknt&data=p01i&data=vsby&data=wxcodes&data=metar&year1=2020&month1=1&day1=1&year2=2026&month2=1&day2=1&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&report_type=3",
+      "file": "DEN-2020-2025.csv",
+      "sha256": "938eeef33c3ebbba2cf2b9ab936fde3c92c9d084f5cdd66673cdb9a1ba4a14f1",
+      "reports": 52521
+    },
+    {
+      "station": "BJC",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=BJC&data=tmpf&data=dwpf&data=relh&data=sknt&data=p01i&data=vsby&data=wxcodes&data=metar&year1=2020&month1=1&day1=1&year2=2026&month2=1&day2=1&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&report_type=3",
+      "file": "BJC-2020-2025.csv",
+      "sha256": "c1d9358eaf4de90d0ec7b5ccf19b3d0be8704ec0e6579e3c90e76d02bb198109",
+      "reports": 36980
+    },
+    {
+      "station": "APA",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=APA&data=tmpf&data=dwpf&data=relh&data=sknt&data=p01i&data=vsby&data=wxcodes&data=metar&year1=2020&month1=1&day1=1&year2=2026&month2=1&day2=1&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&report_type=3",
+      "file": "APA-2020-2025.csv",
+      "sha256": "d4e67468a559b86ca2bd761feba195d4cd8ef5a06ebbcc28d98bad7d422a8064",
+      "reports": 52534
+    },
+    {
+      "station": "EGE",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=EGE&data=tmpf&data=dwpf&data=relh&data=sknt&data=p01i&data=vsby&data=wxcodes&data=metar&year1=2020&month1=1&day1=1&year2=2026&month2=1&day2=1&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&report_type=3",
+      "file": "EGE-2020-2025.csv",
+      "sha256": "49e00cd85835bfc025598d72798f4e4ede1a7e0c2dca056092cde4adc2da12e9",
+      "reports": 52376
+    },
+    {
+      "station": "ASE",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=ASE&data=tmpf&data=dwpf&data=relh&data=sknt&data=p01i&data=vsby&data=wxcodes&data=metar&year1=2020&month1=1&day1=1&year2=2026&month2=1&day2=1&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&report_type=3",
+      "file": "ASE-2020-2025.csv",
+      "sha256": "21ebad1cd6f3ff73616812ebf1263d89c7d16caf0e9d1b46baa355dca3d3d84e",
+      "reports": 52382
+    }
+  ],
+  "prepared_sha256": "b5c24cf94158f9b8580364d2ff461a9d53c35e24965ff4db072b70e1522a2ed8",
+  "prepared_rows": 246522,
+  "fog_events": 910,
+  "missing_inputs": {
+    "temperature_c": 1,
+    "relative_humidity_pct": 75,
+    "dew_point_c": 74,
+    "wind_speed_kmh": 837,
+    "precipitation_mm": 0
+  }
+}

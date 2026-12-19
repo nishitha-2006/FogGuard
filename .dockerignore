@@ -1,0 +1,13 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.aws
+.env*
+**/.env*
+frontend
+dataset/raw
+dataset/processed
+ml/artifacts
+tests
+.aws-sam

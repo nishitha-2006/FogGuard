@@ -8,6 +8,8 @@ import { Dashboard } from './pages/Dashboard'
 import { Travel } from './pages/Travel'
 import { Assistant } from './pages/Assistant'
 import { AnalyticsPage } from './pages/Analytics'
+import { ForecastPage } from './pages/Forecast'
+import { RouteRiskPage } from './pages/RouteRisk'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -27,6 +29,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="risk-analysis" element={<Travel key="risk" risk />} />
           <Route path="assistant" element={<Assistant />} />
           <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="weather" element={<ForecastPage />} />
+          <Route path="route-risk" element={<RouteRiskPage />} />
         </Route>
         <Route path="*" element={<main className="not-found"><h1>Page not found</h1><Link className="button primary" to="/">Return home</Link></main>} />
       </Routes>

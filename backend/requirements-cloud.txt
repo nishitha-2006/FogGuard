@@ -1,0 +1,4 @@
+# AWS SDK, Bedrock agent, and Cognito tokens.
+boto3==1.45.3
+strands-agents==1.70.0
+PyJWT[crypto]==2.15.1

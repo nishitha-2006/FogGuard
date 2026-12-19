@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, Bell, ChartNoAxesCombined, Compass, House, LayoutGrid, Menu, Route, Shield, ShieldAlert, Sparkles, X } from 'lucide-react'
+import { Activity, ArrowUpRight, Bell, ChartNoAxesCombined, CloudFog, GitBranch, Compass, House, LayoutGrid, Menu, Route, Shield, ShieldAlert, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api, useApi } from '../api'
@@ -6,6 +6,8 @@ import { AlertList, ErrorState, Loading, Panel } from './UI'
 
 export const navigation = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutGrid },
+  { to: '/weather', label: 'Weather intelligence', icon: CloudFog },
+  { to: '/route-risk', label: 'Live route risk', icon: GitBranch },
   { to: '/route-planner', label: 'Route planner', icon: Route },
   { to: '/risk-analysis', label: 'Risk analysis', icon: ShieldAlert },
   { to: '/assistant', label: 'AI assistant', icon: Sparkles },

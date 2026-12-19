@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, MapPin, Route, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CloudFog, Clock3, MapPin, Route, TriangleAlert } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, defaultRoute, mountainTime, sampleDate, type ConditionAlert, type Hours, useApi } from '../api'
@@ -20,6 +20,7 @@ export function Dashboard() {
   return <>
     <PageHeader title="Conditions dashboard" description="Explore winter conditions along Colorado’s I-70 corridor."
       action={<Link to="/route-planner" className="button primary"><Route size={17} /> Plan a route <ArrowRight size={16} /></Link>} />
+    <div className="context-strip dashboard-weather-link"><Link className="text-link" to="/weather"><CloudFog size={16} /> Live forecasts and fog predictions <ArrowRight size={15} /></Link><Link className="text-link" to="/route-risk"><Route size={16} /> Analyze a live route <ArrowRight size={15} /></Link></div>
     <div className="context-strip">
       <span className="corridor"><MapPin size={17} /> I-70 · Colorado Rockies</span>
       <div><SampleBadge />{sample && <span className="sample-clock"><Clock3 size={15} /> {sampleDate(sample.observed_at)} · {mountainTime(sample.observed_at)} MT</span>}</div>

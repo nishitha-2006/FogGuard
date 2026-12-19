@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export const places = ['Denver', 'Idaho Springs', 'Georgetown', 'Silverthorne', 'Vail'] as const
 export type Place = (typeof places)[number]
@@ -51,14 +51,14 @@ export class ApiError extends Error {
 
 const apiRoot = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '') + '/api'
 
-async function request<T>(endpoint: string, signal: AbortSignal, data?: object): Promise<T> {
+export async function request<T>(endpoint: string, signal: AbortSignal, data?: object, headers?: Record<string, string>): Promise<T> {
   let response: Response
   try {
     response = await fetch(apiRoot + endpoint, {
       signal,
+      headers: { ...(data && { 'Content-Type': 'application/json' }), ...headers },
       ...(data && {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       }),
     })
@@ -73,8 +73,13 @@ async function request<T>(endpoint: string, signal: AbortSignal, data?: object):
     const validation = Array.isArray(detail)
       ? detail.map(issue => String(issue.msg).replace(/^Value error, /, '')).join(' ')
       : null
+    let message = typeof detail === 'string' ? detail : validation || 'The API could not complete this request.'
+    if (typeof detail?.message === 'string') {
+      const missing = Array.isArray(detail.missing_fields) ? detail.missing_fields.map(String) : []
+      message = missing.length ? detail.message + ' Missing: ' + missing.join(', ') + '.' : detail.message
+    }
     throw new ApiError(
-      typeof detail === 'string' ? detail : validation || 'The API could not complete this request.',
+      message,
       response.status,
     )
   }
@@ -88,8 +93,6 @@ export const api = {
   route: (input: RouteRequest, signal: AbortSignal) => request<PlannedRoute>('/routes/plan', signal, input),
   risk: (input: RouteRequest, signal: AbortSignal) => request<Risk>('/risk/analyze', signal, input),
   analytics: (hours: Hours, signal: AbortSignal) => request<Analytics>('/analytics?hours=' + hours, signal),
-  assistant: (message: string, signal: AbortSignal) =>
-    request<{ detail: string }>('/assistant/chat', signal, { message }),
 }
 
 type RequestState<T> =
@@ -97,7 +100,7 @@ type RequestState<T> =
   | { status: 'ready'; data: T }
   | { status: 'error'; message: string }
 
-export function useApi<T>(load: (signal: AbortSignal) => Promise<T>) {
+export function useApi<T>(load: (signal: AbortSignal) => Promise<T>, timeoutMs = 12000) {
   const [attempt, setAttempt] = useState(0)
   const [state, setState] = useState<RequestState<T>>({ status: 'loading' })
 
@@ -106,7 +109,7 @@ export function useApi<T>(load: (signal: AbortSignal) => Promise<T>) {
     const deadline = setTimeout(() => {
       setState({ status: 'error', message: 'The request timed out. Please try again.' })
       controller.abort()
-    }, 12000)
+    }, timeoutMs)
     setState({ status: 'loading' })
     load(controller.signal).then(
       data => {
@@ -120,9 +123,10 @@ export function useApi<T>(load: (signal: AbortSignal) => Promise<T>) {
       clearTimeout(deadline)
       controller.abort()
     }
-  }, [load, attempt])
+  }, [load, attempt, timeoutMs])
 
-  return { state, retry: () => setAttempt(value => value + 1) }
+  const retry = useCallback(() => setAttempt(value => value + 1), [])
+  return { state, retry }
 }
 
 const sampleTime = new Intl.DateTimeFormat('en-US', {

@@ -45,7 +45,9 @@ export function Travel({ risk = false }: { risk?: boolean }) {
   return <>
     <PageHeader title={risk ? 'Risk analysis' : 'Route planner'}
       description={risk ? 'Review the recorded hazards along a segment of the development scenario.' : 'Choose two stops to explore a sample drive through the Colorado Rockies.'}
-      action={<SampleBadge />} />
+      action={<div className="flex flex-wrap items-center gap-2">
+        <SampleBadge /><Link to="/route-risk" className="button secondary compact">Analyze a live route <ArrowRight size={15} /></Link>
+      </div>} />
     <div className="travel-grid">
       <Panel title={risk ? 'Trip segment' : 'Build your route'} description="I-70 · Colorado Rockies" icon={risk ? <ShieldAlert size={18} /> : <Route size={18} />}>
         <RouteForm key={origin + destination} initial={{ origin, destination }} risk={risk} onSubmit={(route) => {

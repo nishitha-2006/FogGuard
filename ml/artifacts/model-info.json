@@ -1,0 +1,199 @@
+{
+  "version": "fog-v1-xgboost-b5c24cf941",
+  "algorithm": "XGBoost",
+  "trained_at": "2026-12-18T17:48:16.064032+00:00",
+  "source": "Iowa Environmental Mesonet ASOS/AWOS/METAR archive",
+  "stations": [
+    "APA",
+    "ASE",
+    "BJC",
+    "DEN",
+    "EGE"
+  ],
+  "target": "Reported fog with prevailing visibility at or below 1 km",
+  "threshold": 0.31528933852692925,
+  "feature_importance": [
+    {
+      "feature": "relative_humidity_pct",
+      "label": "Relative humidity",
+      "tree_importance": 0.27778881788253784,
+      "mean_abs_shap": 3.567289113998413
+    },
+    {
+      "feature": "dew_point_spread_c",
+      "label": "Temperature\u2013dew point spread",
+      "tree_importance": 0.5559448599815369,
+      "mean_abs_shap": 3.1470329761505127
+    },
+    {
+      "feature": "temperature_c",
+      "label": "Temperature",
+      "tree_importance": 0.03769201412796974,
+      "mean_abs_shap": 1.6851940155029297
+    },
+    {
+      "feature": "dew_point_c",
+      "label": "Dew point",
+      "tree_importance": 0.026065561920404434,
+      "mean_abs_shap": 0.9211103320121765
+    },
+    {
+      "feature": "hour_sin",
+      "label": "Hour of day (sine)",
+      "tree_importance": 0.029218193143606186,
+      "mean_abs_shap": 0.43439146876335144
+    },
+    {
+      "feature": "wind_speed_kmh",
+      "label": "Wind speed",
+      "tree_importance": 0.019056443125009537,
+      "mean_abs_shap": 0.4224914610385895
+    },
+    {
+      "feature": "hour_cos",
+      "label": "Hour of day (cosine)",
+      "tree_importance": 0.01950528658926487,
+      "mean_abs_shap": 0.3368789255619049
+    },
+    {
+      "feature": "precipitation_mm",
+      "label": "Preceding-hour precipitation",
+      "tree_importance": 0.03472883999347687,
+      "mean_abs_shap": 0.23075850307941437
+    }
+  ],
+  "score_space": "raw log-odds",
+  "candidates": {
+    "random_forest": {
+      "name": "Random Forest",
+      "threshold": 0.18682404133004843,
+      "validation": {
+        "precision": 0.3125,
+        "recall": 0.29411764705882354,
+        "f1": 0.30303030303030304,
+        "roc_auc": 0.9902441677138445,
+        "average_precision": 0.28883055747667824,
+        "brier_score": 0.0019676373157556503,
+        "confusion_matrix": [
+          [
+            21781,
+            33
+          ],
+          [
+            36,
+            15
+          ]
+        ],
+        "rows": 21865,
+        "fog_events": 51
+      },
+      "test": {
+        "precision": 0.2413793103448276,
+        "recall": 0.1891891891891892,
+        "f1": 0.21212121212121213,
+        "roc_auc": 0.9769306431637759,
+        "average_precision": 0.16463993598067536,
+        "brier_score": 0.003091523665587896,
+        "confusion_matrix": [
+          [
+            42969,
+            88
+          ],
+          [
+            120,
+            28
+          ]
+        ],
+        "rows": 43205,
+        "fog_events": 148
+      }
+    },
+    "xgboost": {
+      "name": "XGBoost",
+      "threshold": 0.31528933852692925,
+      "validation": {
+        "precision": 0.7272727272727273,
+        "recall": 0.3137254901960784,
+        "f1": 0.4383561643835616,
+        "roc_auc": 0.9912508966179302,
+        "average_precision": 0.39961525554065547,
+        "brier_score": 0.001894930655990491,
+        "confusion_matrix": [
+          [
+            21808,
+            6
+          ],
+          [
+            35,
+            16
+          ]
+        ],
+        "rows": 21865,
+        "fog_events": 51
+      },
+      "test": {
+        "precision": 0.2,
+        "recall": 0.0472972972972973,
+        "f1": 0.07650273224043716,
+        "roc_auc": 0.9782024487966611,
+        "average_precision": 0.12751494334987418,
+        "brier_score": 0.003189093559795167,
+        "confusion_matrix": [
+          [
+            43029,
+            28
+          ],
+          [
+            141,
+            7
+          ]
+        ],
+        "rows": 43205,
+        "fog_events": 148
+      }
+    }
+  },
+  "dataset_sha256": "b5c24cf94158f9b8580364d2ff461a9d53c35e24965ff4db072b70e1522a2ed8",
+  "splits": {
+    "train": {
+      "start": "2020-01-01",
+      "end_exclusive": "2024-01-01",
+      "rows": 159930,
+      "fog_events": 591
+    },
+    "calibration": {
+      "start": "2024-01-01",
+      "end_exclusive": "2024-07-01",
+      "rows": 21522,
+      "fog_events": 120
+    },
+    "validation": {
+      "start": "2024-07-01",
+      "end_exclusive": "2025-01-01",
+      "rows": 21865,
+      "fog_events": 51
+    },
+    "test": {
+      "start": "2025-01-01",
+      "end_exclusive": "2026-01-01",
+      "rows": 43205,
+      "fog_events": 148
+    }
+  },
+  "example": {
+    "station": "DEN",
+    "valid_time": "2025-01-03T06:53:00+00:00",
+    "probability": 0.05739741070956941,
+    "base_score": 0.43728891015052795,
+    "contributions": {
+      "temperature_c": 0.20719671249389648,
+      "relative_humidity_pct": 1.2730755805969238,
+      "dew_point_c": 0.3319861888885498,
+      "wind_speed_kmh": 0.037618063390254974,
+      "precipitation_mm": -0.3782809376716614,
+      "dew_point_spread_c": 1.2700775861740112,
+      "hour_sin": -1.509647011756897,
+      "hour_cos": 0.05849562957882881
+    }
+  }
+}

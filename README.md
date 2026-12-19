@@ -1,6 +1,12 @@
 # FogGuard
 
-FogGuard Phase 1 is a winter travel workspace with a responsive React frontend and a FastAPI backend. The walkthrough covers five stops on Colorado’s I-70 corridor. The API identifies its fixed scenario as `development_sample`, and the UI labels it as a development sample. Route geometry and observations are illustrative and unsuitable for real travel decisions. The assistant validates messages and returns HTTP 501 until an AI provider is connected.
+Phase 4 adds an evidence-based [AI travel assistant](http://localhost:5173/assistant) and authenticated route monitoring. See the [AWS deployment guide](aws/README.md) and [cloud architecture](docs/cloud-agent.md).
+
+Phase 3 adds [Live Route Risk](http://localhost:5173/route-risk), with OSRM route geometry, hourly segment forecasts, fog estimates, active warnings, and comparisons across routes and departure windows.
+
+Phase 2 adds [Weather Intelligence](http://localhost:5173/weather), an Open-Meteo forecast browser and a fog classifier trained on genuine Colorado airport observations. The existing Phase 1 routes remain available as a labeled scenario.
+
+FogGuard Phase 1 is a winter travel workspace with a responsive React frontend and a FastAPI backend. The walkthrough covers five stops on Colorado’s I-70 corridor. The API identifies its fixed scenario as `development_sample`, and the UI labels it as a development sample. Route geometry and observations are illustrative and unsuitable for real travel decisions. The assistant uses executed tool evidence when Bedrock and Cognito are configured and returns an availability response in a local-only setup.
 
 ## Repository
 
@@ -39,6 +45,24 @@ npm run dev
 Open the [landing page](http://localhost:5173) or go straight to the [dashboard](http://localhost:5173/dashboard). The API exposes a [health check](http://127.0.0.1:8000/api/health) and [OpenAPI docs](http://127.0.0.1:8000/docs).
 
 Vite proxies `/api` to `http://127.0.0.1:8000` by default. For a separately hosted API, set `VITE_API_BASE_URL` to its base URL before starting or building Vite and set `FOGGUARD_CORS_ORIGINS` to a JSON array containing the frontend origin. See the example environment files in both app directories. A static host should serve `index.html` for frontend routes and either proxy `/api` or use the separately hosted API configuration. The default base map uses OpenStreetMap tiles and requires an internet connection. To use a different provider, configure `VITE_MAP_TILE_URL` and `VITE_MAP_ATTRIBUTION` together. See the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) for the default service. The sample overlay and controls still work if tiles cannot load.
+
+## Weather Intelligence
+
+Open [Weather Intelligence](http://localhost:5173/weather), choose an airport and a forecast hour, then select **Predict fog**. Forecast rows show the provider and valid time. The model result shows fog probability, the fog-related visibility category, a model risk band, and signed local SHAP contributions. The model panel shows held-out metrics and global feature importance.
+
+The bundled model is loaded from `ml/artifacts/fog_model.joblib`. Download the observations and reproduce training with `python -m dataset.prepare`, `python -m ml.train`, and `python -m ml.evaluate` in the backend virtual environment. See the [dataset pipeline](dataset/README.md), [training guide](ml/README.md), and [evaluation report](docs/fog-model-evaluation.md).
+
+Open-Meteo forecasts require network access. The backend caches successful forecast batches for ten minutes by airport. A failed refresh, unavailable artifact, or missing required weather input produces a structured error. The model was evaluated on historical surface observations; actual performance with live, gridded forecasts and on roads was not established.
+
+## Live Route Risk
+
+Open [Live Route Risk](http://localhost:5173/route-risk). Choose two listed Colorado stops or enter latitude and longitude. Select a departure time or start now, choose the comparison windows, and select **Analyze route**. Select a route or departure to update the map, then choose a segment for its forecast, risk factors, and data freshness.
+
+The local setup uses the OSRM demonstration service and Open-Meteo. The backend checks the National Weather Service warning feed for the selected points. The [route methodology](docs/route-risk.md) documents thresholds, provider settings, and how incomplete data changes the result.
+
+## Agent and route monitoring
+
+The assistant uses Strands Agents with Amazon Bedrock. Signed-in users can inspect evidence sources, compare departures, and confirm monitoring subscriptions. The monitoring worker stores journey checks and notification history in DynamoDB and publishes configured email alerts through SNS. Configure cloud services using the [AWS setup guide](aws/README.md).
 
 ## Checks
 
