@@ -1,0 +1,3 @@
+# FogGuard pitch
+
+A driver heading into the mountains wants to know what the road may look like an hour from now. FogGuard matches hourly weather to the time a driver is expected to reach each part of the route, then shows how the evidence changes across routes and departure windows. The system combines real route geometry, an experimental fog model, interpretable feature contributions, and a deterministic risk engine. Drivers can inspect the actual inputs behind a comparison and see when evidence is missing. A locally tested Strands tool loop provides the foundation for an evidence-based assistant.

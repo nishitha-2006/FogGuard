@@ -16,3 +16,7 @@ ml/artifacts/*.tmp
 .aws-sam/
 .env.*
 !.env.example
+
+# Local release checks
+frontend/playwright-report/
+frontend/test-results/

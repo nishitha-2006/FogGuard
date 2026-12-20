@@ -308,3 +308,7 @@ button.alert-row:hover { background: #182638; border-radius: 7px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.skip-link { position: fixed; z-index: 1000; top: 8px; left: 8px; padding: 9px 13px; border-radius: 7px; color: #07271f; background: var(--accent); font-weight: 750; transform: translateY(-150%); }
+.skip-link:focus { transform: translateY(0); }
+.app-content:focus { outline: none; }

@@ -32,7 +32,7 @@ export function Landing() {
               <Link to="/dashboard" className="button primary">Open dashboard <ArrowRight size={18} /></Link>
               <a href="#tools" className="button hero-secondary">Explore tools <ArrowDown size={16} /></a>
             </div>
-            <div className="hero-note"><span /> Phase 1 preview · Sample conditions only</div>
+            <div className="hero-note"><span /> Live forecasts and route risk for Colorado</div>
           </div>
           <Link className="hero-route" to="/route-planner">
             <div className="hero-route-header"><span><MapPin size={15} /> Sample corridor</span><ArrowUpRight size={16} /></div>
@@ -51,6 +51,6 @@ export function Landing() {
         )}</div>
       </section>
     </main>
-    <footer className="landing-footer"><div className="landing-container"><Brand /><span>Winter travel intelligence · Phase 1</span></div></footer>
+    <footer className="landing-footer"><div className="landing-container"><Brand /><span>Winter travel intelligence</span></div></footer>
   </div>
 }

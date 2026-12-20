@@ -5,6 +5,7 @@ import { useApi } from '../api'
 import { cloudApi, type AgentReply, type Evidence } from '../cloudApi'
 import { completeSignIn, currentSession, loginConfigured, signIn, signOut, type CloudSession } from '../cloudAuth'
 import { Monitoring } from '../components/Monitoring'
+import { RouteEvidenceFallback } from '../components/RouteEvidenceFallback'
 import { ErrorState, Loading, PageHeader, Panel } from '../components/UI'
 import { routeDate, scoreText } from '../routeRiskApi'
 import './agent.css'
@@ -153,6 +154,7 @@ export function Assistant() {
     {status.state.status === 'loading' && <Loading label="Checking cloud services…" />}
     {status.state.status === 'error' && <ErrorState message={status.state.message} retry={status.retry} />}
     {availability && <div className="agent-grid">
+      <div className="agent-monitor">
       {session && availability.agent_configured ? <AgentChat session={session} onDraft={setDraft} />
         : <Panel title="Travel assistant" description="Forecast and route evidence" icon={<Sparkles size={18} />}>
           <div className="agent-empty">
@@ -164,6 +166,8 @@ export function Assistant() {
               <Link className="button secondary" to="/weather"><CloudFog size={16} /> Weather intelligence</Link></div>
           </div>
         </Panel>}
+        <RouteEvidenceFallback key={JSON.stringify(draft)} origin={draft.origin} destination={draft.destination} />
+      </div>
       {session && availability.monitoring_configured ? <Monitoring session={session} sns={availability.sns_configured} draft={draft} />
         : <Panel title="Route monitoring" icon={<Radar size={18} />} description="Journey checks and notification history">
           <div className="agent-empty compact-empty"><Bell size={21} />

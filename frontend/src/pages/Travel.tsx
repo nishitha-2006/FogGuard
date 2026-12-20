@@ -28,9 +28,9 @@ function RouteForm({ initial, risk, onSubmit }: { initial: RouteRequest; risk: b
     onSubmit({ origin, destination })
   }
   return <form className="route-form" onSubmit={submit}>
-    <label><span>Origin</span><select value={origin} onChange={event => { setOrigin(event.target.value as Place); setError('') }}>{places.map(place => <option key={place}>{place}</option>)}</select></label>
+    <label><span id="sample-route-origin-label">Origin</span><select aria-labelledby="sample-route-origin-label" value={origin} onChange={event => { setOrigin(event.target.value as Place); setError('') }}>{places.map(place => <option key={place}>{place}</option>)}</select></label>
     <button type="button" className="icon-button swap" aria-label="Swap origin and destination" onClick={() => { setOrigin(destination); setDestination(origin); setError('') }}><ArrowDownUp size={18} /></button>
-    <label><span>Destination</span><select value={destination} onChange={event => { setDestination(event.target.value as Place); setError('') }}>{places.map(place => <option key={place}>{place}</option>)}</select></label>
+    <label><span id="sample-route-destination-label">Destination</span><select aria-labelledby="sample-route-destination-label" value={destination} onChange={event => { setDestination(event.target.value as Place); setError('') }}>{places.map(place => <option key={place}>{place}</option>)}</select></label>
     {error && <p className="field-error" role="alert">{error}</p>}
     <button className="button primary w-full" type="submit">{risk ? 'Analyze sample risk' : 'Show sample route'} <ArrowRight size={17} /></button>
   </form>

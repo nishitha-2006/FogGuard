@@ -1,0 +1,17 @@
+FOGGUARD | DEMO NARRATION
+English synthetic narration. Timestamps match the edited video.
+
+[00:00.6 - 00:05.5] FogGuard helps winter drivers see what conditions may be like along the drive, before they leave.
+[00:12.6 - 00:14.7] Let's compare a drive from Denver to Golden.
+[00:19.0 - 00:25.7] OSRM supplies alternate routes and estimates when we'll reach each section. Open-Meteo supplies hourly forecasts.
+[00:29.0 - 00:35.5] Choose a segment to see forecast visibility, wind, an estimated fog probability, and the score behind the map.
+[00:39.0 - 00:41.7] The map and route table let you inspect the alternatives.
+[00:46.7 - 00:51.1] Here are the three departure windows: now, in three hours, and in six.
+[00:54.1 - 01:02.8] Even when scores tie, the forecast and arrival time can change. FogGuard marks incomplete data and leaves an assessment unrated when evidence is insufficient.
+[01:09.6 - 01:14.0] At Denver International, we can run the trained fog model on an hourly forecast.
+[01:18.3 - 01:27.0] The explanation shows which inputs moved the prediction. The model detected seven of 148 fog events in the holdout, so we treat it as experimental.
+[01:34.5 - 01:41.1] Route evidence offers the three-window comparison without a cloud sign-in. The explanations come from the route scoring API.
+[01:53.6 - 02:00.7] Here is AWS's open-source Strands Agents library running locally. The test supplies controlled model and weather inputs.
+[02:03.2 - 02:09.0] The agent runs the weather tool and cites its result. The test confirms that it drops an unsupported measurement.
+[02:17.4 - 02:25.5] The AWS design pairs Cognito and Bedrock with S3 and DynamoDB. EventBridge would trigger Lambda, with SNS alerts and CloudWatch logs.
+[02:30.1 - 02:33.5] Cloud deployment remains pending. This is FogGuard.

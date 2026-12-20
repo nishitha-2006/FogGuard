@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from pydantic import AnyHttpUrl, Field, model_validator
+from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -44,6 +45,26 @@ class Settings(BaseSettings):
         "http://localhost:4173",
         "http://127.0.0.1:4173",
     ]
+
+
+    @field_validator("cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        normalized = []
+        for raw in origins:
+            origin = raw.strip()
+            url = urlsplit(origin)
+            if (
+                url.scheme not in {"http", "https"}
+                or not url.hostname or "*" in origin or url.username is not None
+                or url.path not in {"", "/"} or url.query or url.fragment
+                or (url.scheme == "http" and url.hostname not in {"localhost", "127.0.0.1", "::1"})
+            ):
+                raise ValueError("CORS origins must be exact HTTPS origins or HTTP loopback origins.")
+            # Parse the port to reject malformed or out-of-range values.
+            _ = url.port
+            normalized.append(f"{url.scheme}://{url.netloc.lower()}")
+        return list(dict.fromkeys(normalized))
 
 
 @lru_cache

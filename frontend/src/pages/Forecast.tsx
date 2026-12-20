@@ -98,7 +98,7 @@ function ForecastSelection({ forecast, refresh }: { forecast: Forecast; refresh:
 
 function PredictionRun({ station, validAt }: { station: StationCode; validAt: string }) {
   const load = useCallback((signal: AbortSignal) => forecastApi.predict(station, validAt, signal), [station, validAt])
-  const { state, retry } = useApi(load, 30000)
+  const { state, retry } = useApi(load, 45000)
   if (state.status === 'loading') return <Loading label="Running the trained fog model…" />
   if (state.status === 'error') return <ErrorState message={state.message} retry={retry} />
   return <PredictionCards result={state.data} />
@@ -156,7 +156,7 @@ function ModelDetails({ model }: { model: ModelInfo }) {
 
 export function ForecastPage() {
   const [station, setStation] = useState<StationCode>('DEN')
-  const model = useApi(forecastApi.modelInfo, 30000)
+  const model = useApi(forecastApi.modelInfo, 45000)
 
   return <>
     <PageHeader title="Weather intelligence" description="Explore hourly forecasts and estimate fog risk near a Colorado airport."

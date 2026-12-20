@@ -231,7 +231,7 @@ Resources:
       GroupName: !Ref MonitorScheduleGroup
       ScheduleExpression: rate(15 minutes)
       FlexibleTimeWindow: {Mode: 'OFF'}
-      State: ENABLED
+      State: DISABLED
       Target:
         Arn: !GetAtt RouteMonitor.Arn
         RoleArn: !GetAtt SchedulerRole.Arn

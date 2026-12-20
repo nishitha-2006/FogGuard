@@ -1,85 +1,93 @@
 # FogGuard
 
-Phase 4 adds an evidence-based [AI travel assistant](http://localhost:5173/assistant) and authenticated route monitoring. See the [AWS deployment guide](aws/README.md) and [cloud architecture](docs/cloud-agent.md).
+FogGuard helps Colorado mountain drivers compare routes and departure times using forecast conditions along the drive. Pick two stops, see which segments contribute most to forecast risk, and inspect the evidence before deciding whether to leave or wait.
 
-Phase 3 adds [Live Route Risk](http://localhost:5173/route-risk), with OSRM route geometry, hourly segment forecasts, fog estimates, active warnings, and comparisons across routes and departure windows.
+[Demo script](submission/demo-script.md) · [Submission checklist](submission/checklist.md) · [QA report](docs/testing-audit.md) · [Screenshots](docs/screenshots/README.md)
 
-Phase 2 adds [Weather Intelligence](http://localhost:5173/weather), an Open-Meteo forecast browser and a fog classifier trained on genuine Colorado airport observations. The existing Phase 1 routes remain available as a labeled scenario.
+## The problem
 
-FogGuard Phase 1 is a winter travel workspace with a responsive React frontend and a FastAPI backend. The walkthrough covers five stops on Colorado’s I-70 corridor. The API identifies its fixed scenario as `development_sample`, and the UI labels it as a development sample. Route geometry and observations are illustrative and unsuitable for real travel decisions. The assistant uses executed tool evidence when Bedrock and Cognito are configured and returns an availability response in a local-only setup.
+A forecast for the starting point tells a driver little about what they may encounter at a mountain pass an hour later. A driver comparing routes needs to know where poor visibility, wind, precipitation, or an official warning could coincide with their arrival.
 
-## Repository
+## How FogGuard helps
 
-| Directory | Contents |
+- **Compare the drive you expect to take.** OSRM supplies route alternatives, distance and travel estimates. FogGuard estimates segment passage times and matches them to hourly Open-Meteo forecasts.
+- **Inspect what drives each score.** The backend combines forecast visibility, wind, precipitation, an experimental fog estimate and available National Weather Service warnings. The map exposes segment details, timestamps, and missing inputs. Partial scores are provisional lower bounds. Insufficient evidence is shown as unrated.
+- **Compare departure windows.** Start now or choose a future departure, then compare projected weather along the route. The assistant page also offers **Route evidence**, a deterministic departure comparison that uses the same route API without an AWS session.
+- **Explore the fog model.** The Weather Intelligence page shows airport forecasts, fog probabilities, held-out metrics and signed SHAP contributions. The development sample offers a repeatable I-70 walkthrough when providers are unavailable.
+
+![FogGuard live route evidence panel](docs/screenshots/route-evidence-live.png)
+
+*Denver to Golden captured from the local app using public providers. The Route evidence panel ran without a Bedrock session.*
+
+## Architecture and technologies
+
+```mermaid
+flowchart LR
+    Browser["React, TypeScript, Leaflet, Recharts"] --> API["FastAPI and Pydantic"]
+    API --> OSRM["OSRM routing"]
+    API --> Forecast["Open-Meteo forecast and NWS warnings"]
+    API --> Model["XGBoost fog model and SHAP"]
+    API --> Risk["Deterministic segment risk"]
+    Risk --> Browser
+```
+
+Vite serves the React app and proxies local API calls. FastAPI validates route input, manages provider requests and runs model inference. The training pipeline compares Random Forest and XGBoost on chronological splits of Colorado airport observations. Tailwind CSS styles the interface. Pytest and Playwright exercise the API and browser. [Architecture](docs/architecture.md) · [API contracts](docs/api.md) · [Risk methodology](docs/route-risk.md) · [Model evaluation](docs/fog-model-evaluation.md)
+
+## AWS design and verification status
+
+| Scope | What has been verified |
 | --- | --- |
-| `frontend/` | React, TypeScript, Vite, Tailwind, React Router, React Leaflet, and Recharts |
-| `backend/` | FastAPI application, Pydantic contracts, CORS settings, and scenario fixtures |
-| `ml/` | Reserved for model development |
-| `dataset/` | Scenario and dataset notes |
-| `aws/` | Reserved for deployment infrastructure |
-| `docs/` | API reference |
-| `tests/` | FastAPI contract and behavior tests |
+| Live local application | Public OSRM routes and Open-Meteo forecasts, trained fog inference in FastAPI, segment and departure scoring, and the non-Bedrock route evidence panel. |
+| Local AWS open-source and fixture tests | The actual Strands Agents loop selects and runs a FogGuard tool against scripted model responses. Other controlled tests cover Cognito token handling, model download integrity, journey and alert records, worker execution, and notification retries. |
+| Designed and implemented for AWS deployment | S3 stores the pinned model and dataset. Cognito provides sign-in. DynamoDB stores journeys, due checks and alert history. Strands calls Bedrock Converse for tool selection. EventBridge Scheduler would invoke an ECR-packaged Lambda worker, which writes CloudWatch logs and can publish SNS email alerts. |
+| Pending live verification | There is no deployed stack, hosted Cognito login, live Bedrock response, scheduled Lambda run, or SNS email delivery in this submission package. The template starts with its schedule disabled. |
+
+Jury-facing materials distinguish local Strands execution from the controlled AWS responses it receives. [AWS architecture](docs/cloud-agent.md) · [AWS deployment status](docs/aws-deployment-report.md)
 
 ## Run locally
 
-Install Node.js 20 or later and Python 3.11 or later. Open two terminals from the repository root.
+Use Python 3.11 and Node.js 20 or newer. Open both terminals at the repository root. The local app needs no AWS credentials. Initial dependency installation and live provider features need internet access.
 
-**Terminal 1 — FastAPI on port 8000**
+**Terminal 1**
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-On macOS or Linux, use `./.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
+Use `./.venv/bin/python` on macOS or Linux. The trained model is bundled at `ml/artifacts/fog_model.joblib`.
 
-**Terminal 2 — Vite on port 5173**
+**Terminal 2**
 
-```sh
-cd frontend
-npm ci
-npm run dev
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev -- --strictPort
 ```
 
-Open the [landing page](http://localhost:5173) or go straight to the [dashboard](http://localhost:5173/dashboard). The API exposes a [health check](http://127.0.0.1:8000/api/health) and [OpenAPI docs](http://127.0.0.1:8000/docs).
+Use `npm` in place of `npm.cmd` on macOS or Linux. Open the [app](http://localhost:5173), [proxied health check](http://localhost:5173/api/health), or [OpenAPI docs](http://127.0.0.1:8000/docs).
 
-Vite proxies `/api` to `http://127.0.0.1:8000` by default. For a separately hosted API, set `VITE_API_BASE_URL` to its base URL before starting or building Vite and set `FOGGUARD_CORS_ORIGINS` to a JSON array containing the frontend origin. See the example environment files in both app directories. A static host should serve `index.html` for frontend routes and either proxy `/api` or use the separately hosted API configuration. The default base map uses OpenStreetMap tiles and requires an internet connection. To use a different provider, configure `VITE_MAP_TILE_URL` and `VITE_MAP_ATTRIBUTION` together. See the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) for the default service. The sample overlay and controls still work if tiles cannot load.
+For a quick demonstration, open [Live route risk](http://localhost:5173/route-risk), enter **Denver** and **Golden**, select **Analyze route**, then select a segment and a departure. Open [Weather intelligence](http://localhost:5173/weather) for DEN fog inference or [Route evidence](http://localhost:5173/assistant?origin=Denver&destination=Golden) for the deterministic comparison. The [sample dashboard](http://localhost:5173/dashboard) remains available if upstream services fail.
 
-## Weather Intelligence
-
-Open [Weather Intelligence](http://localhost:5173/weather), choose an airport and a forecast hour, then select **Predict fog**. Forecast rows show the provider and valid time. The model result shows fog probability, the fog-related visibility category, a model risk band, and signed local SHAP contributions. The model panel shows held-out metrics and global feature importance.
-
-The bundled model is loaded from `ml/artifacts/fog_model.joblib`. Download the observations and reproduce training with `python -m dataset.prepare`, `python -m ml.train`, and `python -m ml.evaluate` in the backend virtual environment. See the [dataset pipeline](dataset/README.md), [training guide](ml/README.md), and [evaluation report](docs/fog-model-evaluation.md).
-
-Open-Meteo forecasts require network access. The backend caches successful forecast batches for ten minutes by airport. A failed refresh, unavailable artifact, or missing required weather input produces a structured error. The model was evaluated on historical surface observations; actual performance with live, gridded forecasts and on roads was not established.
-
-## Live Route Risk
-
-Open [Live Route Risk](http://localhost:5173/route-risk). Choose two listed Colorado stops or enter latitude and longitude. Select a departure time or start now, choose the comparison windows, and select **Analyze route**. Select a route or departure to update the map, then choose a segment for its forecast, risk factors, and data freshness.
-
-The local setup uses the OSRM demonstration service and Open-Meteo. The backend checks the National Weather Service warning feed for the selected points. The [route methodology](docs/route-risk.md) documents thresholds, provider settings, and how incomplete data changes the result.
-
-## Agent and route monitoring
-
-The assistant uses Strands Agents with Amazon Bedrock. Signed-in users can inspect evidence sources, compare departures, and confirm monitoring subscriptions. The monitoring worker stores journey checks and notification history in DynamoDB and publishes configured email alerts through SNS. Configure cloud services using the [AWS setup guide](aws/README.md).
+Vite proxies `/api` to port 8000. For separate hosting, configure the backend's exact allowed origins and the frontend API base URL. The tracked [backend example](backend/.env.example) and [frontend example](frontend/.env.example) contain placeholders. Keep credentials out of the browser and Git. [Deployment guide](docs/deployment.md) · [AWS setup reference](docs/aws-setup-guide.md)
 
 ## Checks
-
-From the repository root on Windows:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
-npm --prefix frontend run build
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe scripts/live_smoke.py --base-url http://127.0.0.1:8000
 ```
 
-The frontend build runs strict TypeScript checking before bundling. The API tests cover health, CORS, sample provenance, route direction and filtering, input validation, analytics windows, and the assistant response.
+For Chrome browser tests, run `npm --prefix frontend run test:e2e` after installing Playwright Chromium or setting `FOGGUARD_TEST_CHROME` to a Chrome executable. On Windows, use `$env:FOGGUARD_TEST_PYTHON = (Resolve-Path .venv/Scripts/python.exe).Path` so the test server loads the pinned model dependencies.
 
-See [API contracts](docs/api.md) for the endpoint list and payloads.
+## Limitations
 
-## Landing artwork
+The bundled classifier detected **7 of 148** positive fog observations in the 2025 holdout. Its road-level performance has not been measured. Forecasts may differ from actual roadside conditions, and the route estimate lacks live traffic and road-closure information. The scores support comparison and do not establish that a road is safe. The sample is illustrative. Saved journeys, cloud agent responses and notifications require account-side setup and verification.
 
-The built-in image generation tool created [winter-pass.jpg](frontend/public/winter-pass.jpg) with this prompt:
+## Credits and disclosure
 
-> Cinematic photorealistic wide website hero backdrop for FogGuard, an alpine winter travel platform. From an elevated roadside, a sinuous two-lane paved highway curves toward a distant pass through snow-dusted dark spruce forests in the Colorado Rockies. Deep blue-hour light, steel blue mountain silhouettes, layered drifting fog with realistic atmospheric depth, thin cold snow on roadside, wet asphalt. The curving road and detail draw the eye on the right half, with left third shadowed and quiet for white page text. Subdued midnight navy and glacial blue palette with subtle silver highlights, editorial photography. 16:9 wide composition. No cars, people, text, lettering, graphics, logos, or watermark.
+Routing uses OpenStreetMap data through OSRM. Map tiles show contributor attribution. Forecasts, official warnings and historic training observations come from the providers below. The [dataset pipeline](dataset/README.md) and [training guide](ml/README.md) document data preparation and model reproduction. [OpenStreetMap attribution and licensing](https://www.openstreetmap.org/copyright) · [OSRM](https://project-osrm.org/) · [Open-Meteo](https://open-meteo.com/en/docs) · [National Weather Service](https://www.weather.gov/documentation/services-web-alerts) · [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/request/download.phtml?network=CO_ASOS)
+
+OpenAI Codex assisted implementation and QA. OpenAI image generation created the [landing artwork](frontend/public/winter-pass.jpg), using a prompt describing a foggy, snow-dusted Colorado mountain highway at blue hour. Frameworks and libraries are listed in the [frontend manifest](frontend/package.json) and [backend dependency files](backend/).

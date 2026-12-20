@@ -58,7 +58,7 @@ Run the backend and frontend using the [root setup instructions](../README.md). 
 
 1. Sign in and ask for a Denver-to-Vail departure comparison. Verify tool activity and source timestamps appear.
 2. Subscribe to a test journey using your own verified inbox. Confirm SNS email if enabled, or use in-app-only mode to exercise the workflow without email.
-3. Invoke `MonitorFunction` with an empty event or wait for EventBridge. Check `MonitorLogGroup`, the journey's latest assessment, and the alert status if the configured threshold is met. A scheduled scan never accepts user identity from the invocation event.
+3. Invoke `MonitorFunction` with an empty event in staging after approval. Test EventBridge separately after approval to enable its initially disabled schedule. Check `MonitorLogGroup`, the journey's latest assessment, and the alert status if the configured threshold is met. A scheduled scan never accepts user identity from the invocation event.
 4. Pause the journey and confirm its due time clears. Previously sent emails remain in alert history.
 
 The model runs inside FastAPI or Lambda with the trusted model artifact. SageMaker model hosting is outside this deployment.

@@ -1,5 +1,5 @@
 import { Activity, ArrowUpRight, Bell, ChartNoAxesCombined, CloudFog, GitBranch, Compass, House, LayoutGrid, Menu, Route, Shield, ShieldAlert, Sparkles, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { api, useApi } from '../api'
 import { AlertList, ErrorState, Loading, Panel } from './UI'
@@ -39,16 +39,28 @@ export function Layout() {
 function Workspace({ label }: { label: string }) {
   const [menu, setMenu] = useState(false)
   const [alerts, setAlerts] = useState(false)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const menuClose = useRef<HTMLButtonElement>(null)
+  const alertTrigger = useRef<HTMLButtonElement>(null)
   const { state } = useApi(api.health)
+  useEffect(() => { if (menu) menuClose.current?.focus() }, [menu])
+  function closeMenu() {
+    setMenu(false)
+    menuTrigger.current?.focus()
+  }
   return <div className="app-shell" onKeyDown={event => {
     if (event.key === 'Escape') {
-      setMenu(false)
-      setAlerts(false)
+      if (menu) closeMenu()
+      if (alerts) {
+        setAlerts(false)
+        alertTrigger.current?.focus()
+      }
     }
   }}>
-    {menu && <button className="nav-backdrop" aria-label="Close menu" onClick={() => setMenu(false)} />}
+    <a className="skip-link" href="#content">Skip to content</a>
+    {menu && <button className="nav-backdrop" type="button" tabIndex={-1} aria-label="Close menu" onClick={closeMenu} />}
     <aside id="sidebar" className={'sidebar' + (menu ? ' open' : '')}>
-      <div className="sidebar-brand"><Brand /><button className="icon-button sidebar-close" aria-label="Close menu" onClick={() => setMenu(false)}><X size={20} /></button></div>
+      <div className="sidebar-brand"><Brand /><button ref={menuClose} className="icon-button sidebar-close" aria-label="Close menu" onClick={closeMenu}><X size={20} /></button></div>
       <nav aria-label="Workspace">
         <p className="sidebar-label">Workspace</p>
         {navigation.map(({ to, label, icon: Icon }) =>
@@ -63,18 +75,18 @@ function Workspace({ label }: { label: string }) {
     <div className="workspace">
       <header className="topbar">
         <div className="topbar-left">
-          <button className="icon-button mobile-menu" aria-label="Open menu" aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(value => !value)}><Menu size={21} /></button>
+          <button ref={menuTrigger} className="icon-button mobile-menu" aria-label={menu ? "Close navigation menu" : "Open menu"} aria-expanded={menu} aria-controls="sidebar" onClick={() => setMenu(value => !value)}><Menu size={21} /></button>
           <span className="breadcrumb"><span className="breadcrumb-root">Workspace</span><span className="breadcrumb-divider">/</span> <strong>{label}</strong></span>
         </div>
         <div className="topbar-right">
-          <span className="api-status"><i className={state.status === 'ready' ? 'online' : state.status === 'error' ? 'offline' : ''} />
+          <span className="api-status" role="status"><i className={state.status === 'ready' ? 'online' : state.status === 'error' ? 'offline' : ''} />
             {state.status === 'ready' ? 'API connected' : state.status === 'error' ? 'API unavailable' : 'Checking API'}
           </span>
-          <button className="icon-button top-alert" aria-label="Sample alerts" aria-expanded={alerts} aria-controls="top-alerts" onClick={() => setAlerts(value => !value)}><Bell size={18} /></button>
+          <button ref={alertTrigger} className="icon-button top-alert" aria-label="Sample alerts" aria-expanded={alerts} aria-controls="top-alerts" onClick={() => setAlerts(value => !value)}><Bell size={18} /></button>
         </div>
         {alerts && <div className="alert-popover" id="top-alerts"><AlertPreview /></div>}
       </header>
-      <main className="app-content" id="content"><Outlet /></main>
+      <main className="app-content" id="content" tabIndex={-1}><Outlet /></main>
     </div>
   </div>
 }

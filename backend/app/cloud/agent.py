@@ -44,13 +44,13 @@ class TravelAgent:
         self.store = store
 
     async def reply(self, owner: str, request: AgentRequest) -> AgentResult:
-        from strands import Agent
-        from strands.models import BedrockModel
-
         tools = AgentTools(self.runtime, self.store, owner)
         selection = EvidenceSelection()
         failed = False
         try:
+            from strands import Agent
+            from strands.models import BedrockModel
+
             model = BedrockModel(
                 model_id=self.model_id, boto_session=self.session, streaming=False, temperature=0.0, max_tokens=700,
                 boto_client_config=Config(connect_timeout=4, read_timeout=18, retries={"total_max_attempts": 2, "mode": "standard"}),

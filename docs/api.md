@@ -59,3 +59,7 @@ Invalid endpoints or times return HTTP 422. Unroutable trips return HTTP 404 and
 Email subscriptions require a current matching Cognito ID token in `X-FogGuard-Identity` with a verified email claim. Every monitoring record is scoped by the subject from the verified access token. The API returns HTTP 401 for invalid tokens, 403 for an identity/email mismatch, 404 for a missing or other-account journey, and 503 for unavailable cloud dependencies. The assistant responds with HTTP 501 when Bedrock has not been configured.
 
 The worker treats published SNS messages as accepted by SNS. See the [cloud architecture](cloud-agent.md) for score baselines, leases and retries.
+
+## Release origin policy
+
+Same-origin requests through the development or Nginx proxy need no CORS entry. For separate hosting, set `FOGGUARD_CORS_ORIGINS` to the exact HTTPS frontend origin. HTTP is restricted to loopback origins in the allowlist. The allowed request headers include content type, the Cognito access bearer token, and the verified-identity header used only for email subscriptions.

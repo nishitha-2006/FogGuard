@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import type { LatLngTuple } from 'leaflet'
+import type { FitBoundsOptions, LatLngTuple } from 'leaflet'
 import { AttributionControl, CircleMarker, MapContainer, Polyline, ScaleControl, TileLayer, Tooltip, useMap } from 'react-leaflet'
 import { LocateFixed } from 'lucide-react'
 import 'leaflet/dist/leaflet.css'
@@ -8,16 +8,18 @@ import { number, riskColors, riskLabels, type AnalyzedRoute, type Departure } fr
 
 const point = ({ lat, lng }: Coordinate): LatLngTuple => [lat, lng]
 
+const fitOptions: FitBoundsOptions = { padding: [28, 28], maxZoom: 14, animate: false }
+
 function FitRoute({ route }: { route: AnalyzedRoute }) {
   const map = useMap()
   useEffect(() => {
-    map.fitBounds(route.geometry.map(point), { padding: [28, 28], maxZoom: 14 })
+    map.fitBounds(route.geometry.map(point), fitOptions)
     const observer = new ResizeObserver(() => map.invalidateSize())
     observer.observe(map.getContainer())
     return () => observer.disconnect()
   }, [map, route])
   return <button type="button" className="icon-button route-fit" aria-label="Fit selected route on map" title="Fit selected route"
-    onClick={() => map.fitBounds(route.geometry.map(point), { padding: [28, 28], maxZoom: 14 })}>
+    onClick={() => map.fitBounds(route.geometry.map(point), fitOptions)}>
     <LocateFixed size={17} />
   </button>
 }
@@ -29,7 +31,7 @@ export default function RouteRiskMap({ routes, route, departure, selected, onSel
   const [tileError, setTileError] = useState(false)
   const assessments = new Map(departure.segments.map(row => [row.segment_id, row]))
   return <div className="route-map-wrap map-wrap" role="region" aria-label="Interactive route segments and weather markers">
-    <MapContainer className="leaflet-map" center={point(route.geometry[0])} zoom={8} zoomControl={true} scrollWheelZoom={false} attributionControl={false}>
+    <MapContainer className="leaflet-map" center={point(route.geometry[0])} zoom={8} zoomControl={true} zoomAnimation={false} fadeAnimation={false} scrollWheelZoom={false} attributionControl={false}>
       <TileLayer url={import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'}
         attribution={import.meta.env.VITE_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}
         eventHandlers={{ tileerror: () => setTileError(true), tileload: () => setTileError(false) }} />

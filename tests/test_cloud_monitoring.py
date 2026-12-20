@@ -255,6 +255,7 @@ def test_scheduler_contract_and_lambda_invocation(aws_services, monkeypatch):
     template = yaml.load((Path(__file__).resolve().parents[1] / "aws" / "template.yaml").read_text(), Loader=CloudFormationLoader)
     resources = template["Resources"]
     schedule = resources["MonitorSchedule"]["Properties"]
+    assert schedule["State"] == "DISABLED"
     assert schedule["Target"]["Arn"] == {"GetAtt": "RouteMonitor.Arn"}
     assert resources["RouteMonitor"]["Type"] == "AWS::Serverless::Function"
     assert resources["MonitorLogs"]["Type"] == "AWS::Logs::LogGroup"
@@ -264,6 +265,7 @@ def test_scheduler_contract_and_lambda_invocation(aws_services, monkeypatch):
     with Stubber(scheduler) as stub:
         request = {
             "Name": "fogguard-monitor", "ScheduleExpression": schedule["ScheduleExpression"],
+            "State": schedule["State"],
             "FlexibleTimeWindow": schedule["FlexibleTimeWindow"],
             "Target": {
                 "Arn": "arn:aws:lambda:us-east-1:123456789012:function:fogguard-monitor",

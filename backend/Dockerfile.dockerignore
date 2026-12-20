@@ -1,0 +1,14 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.aws
+**/.aws
+.env*
+**/.env*
+frontend
+aws
+docs
+tests
+dataset
+.aws-sam
